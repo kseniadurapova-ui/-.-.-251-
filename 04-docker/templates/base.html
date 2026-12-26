@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-title-key="{{ title_key }}">{{ words[title_key] }} · {{ words.brand }}</title>
+  <link rel="icon" href="{{ link('/static/img/logo.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ link('/static/style.css') }}">
+  {% if stage >= 2 %}
+  <script id="translations" type="application/json">
+    {{ translations | tojson }}
+  </script>
+  <script src="{{ link('/static/i18n.js') }}" defer></script>
+  <script src="{{ link('/static/site.js') }}" defer></script>
+  {% endif %}
+</head>
+<body>
+  <a class="skip" href="#content" data-i18n="skip">{{ words.skip }}</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ link('/') }}">
+        <img src="{{ link('/static/img/logo.png') }}" width="36" height="36" alt="{{ words.brand }}" data-i18n-alt="brand" aria-hidden="true">
+        <span data-i18n="brand">{{ words.brand }}</span>
+      </a>
+      <nav aria-label="{{ words.menu }}" data-i18n-aria-label="menu">
+        <ul class="menu">
+          {% for item, path in (('home', '/'), ('catalog', '/catalog'), ('cart', '/cart')) %}
+          <li><a href="{{ link(path) }}" data-i18n="{{ item }}"{% if active == item %} aria-current="page"{% endif %}>{{ words[item] }}</a></li>
+          {% endfor %}
+          {% if stage >= 3 %}
+          {% if username %}
+          <li>
+            <form method="post" action="/logout">
+              <input type="hidden" name="csrf" value="{{ request.session.csrf }}">
+              <button type="submit"><span data-i18n="logout">{{ words.logout }}</span></button>
+            </form>
+          </li>
+          {% else %}
+          <li><a href="/register" data-i18n="registration"{% if active == 'registration' %} aria-current="page"{% endif %}>{{ words.registration }}</a></li>
+          {% endif %}
+          {% endif %}
+        </ul>
+      </nav>
+      {% if stage >= 2 %}
+      <div class="language" role="group" aria-label="{{ words.language }}" data-i18n-aria-label="language">
+        <button type="button" lang="ru" data-language="ru" aria-pressed="true" aria-label="Русский">RU</button>
+        <button type="button" lang="en" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "footer.html" %}
+  {% if stage >= 2 and active in ('home', 'catalog') %}
+  <dialog class="quick-view" id="game-dialog" aria-labelledby="preview-title">
+    <div class="preview-content">
+      <form method="dialog" class="dialog-close">
+        <button type="submit" class="icon-button" aria-label="{{ words['game.close'] }}" data-i18n-aria-label="game.close" autofocus>×</button>
+      </form>
+      <img id="preview-image" alt="" width="640" height="360">
+      <div class="preview-body">
+        <p id="preview-category" class="tag"></p>
+        <h2 id="preview-title"></h2>
+        <p id="preview-description"></p>
+        <a id="preview-link" class="button" data-i18n="game.detail">{{ words["game.detail"] }}</a>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
+</body>
+</html>

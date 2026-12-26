@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth panel" aria-labelledby="auth-title">
+  <h1 id="auth-title" data-i18n="{{ title_key }}">{{ words[title_key] }}</h1>
+  {% if registered %}<p role="status" data-i18n="auth.created">{{ words["auth.created"] }}</p>{% endif %}
+  {% if error %}<p class="error" role="alert" data-i18n="{{ error }}">{{ words[error] }}</p>{% endif %}
+  <form class="form" method="post" action="{{ '/login' if sign_in else '/register' }}">
+    <input type="hidden" name="csrf" value="{{ request.session.csrf }}">
+    <label class="field">
+      <span data-i18n="auth.name">{{ words["auth.name"] }}</span>
+      <input type="text" name="login" required maxlength="24" autocomplete="username"
+        {% if not sign_in %}minlength="3" pattern="[A-Za-z0-9_]{3,24}" aria-describedby="login-tip"{% endif %}>
+    </label>
+    <label class="field">
+      <span data-i18n="auth.password">{{ words["auth.password"] }}</span>
+      <input type="password" name="password" required maxlength="80"
+        {% if sign_in %}autocomplete="current-password"{% else %}minlength="8" autocomplete="new-password"{% endif %}>
+    </label>
+    {% if not sign_in %}<p class="muted" id="login-tip" data-i18n="auth.tip">{{ words["auth.tip"] }}</p>{% endif %}
+    {% set submit_key = "auth.submit_login" if sign_in else "auth.submit_register" %}
+    <button class="button" type="submit" data-i18n="{{ submit_key }}">{{ words[submit_key] }}</button>
+  </form>
+  {% if sign_in %}
+  <p class="auth-link"><a href="/register" data-i18n="auth.create">{{ words["auth.create"] }}</a></p>
+  {% else %}
+  <p class="auth-link"><span data-i18n="auth.have_account">{{ words["auth.have_account"] }}</span> <a href="/register?view=login" data-i18n="auth.submit_login">{{ words["auth.submit_login"] }}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

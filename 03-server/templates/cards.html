@@ -1,0 +1,34 @@
+{% macro card(game, level, picker=false) %}
+{% set key = 'g.' ~ game.id %}
+{% set category = 'category.' ~ game.kind %}
+{% set game_link = link('/game/' ~ game.id) %}
+{% if picker %}
+<article class="card picker-card"{% if stage == 2 %} data-price="{{ game.price }}" data-link="{{ game_link }}"{% endif %}>
+  <div class="card-image">
+{% else %}
+<article class="card" id="game-{{ game.id }}" data-id="{{ game.id }}" data-kind="{{ game.kind }}"
+         data-min="{{ game.min_players }}" data-max="{{ game.max_players }}" data-minutes="{{ game.minutes }}" data-price="{{ game.price }}">
+  <a class="card-image" href="{{ game_link }}"{% if stage >= 2 %} data-preview aria-haspopup="dialog"{% endif %}>
+{% endif %}
+    <img src="{{ link('/static/img/game-' ~ game.id ~ '.webp') }}" width="640" height="360"
+         alt="{{ words[key ~ '.alt'] }}" data-i18n-alt="{{ key }}.alt">
+  {% if picker %}</div>{% else %}</a>{% endif %}
+  <div class="card-body">
+    <p class="tag" data-i18n="{{ category }}">{{ words[category] }}</p>
+    {% if picker %}
+    <h{{ level }} id="picker-game-{{ game.id }}" data-i18n="{{ key }}.title">{{ game.title }}</h{{ level }}>
+    {% else %}
+    <h{{ level }}><a href="{{ game_link }}" data-i18n="{{ key }}.title"{% if stage >= 2 %} data-preview aria-haspopup="dialog"{% endif %}>{{ game.title }}</a></h{{ level }}>
+    {% endif %}
+    <div class="facts">
+      <span>{{ game.min_players }}–{{ game.max_players }} <span data-i18n="game.people">{{ words["game.people"] }}</span></span>
+      <span>{{ game.min_minutes }}{% if game.minutes != game.min_minutes %}–{{ game.minutes }}{% endif %} <span data-i18n="game.minutes">{{ words["game.minutes"] }}</span></span>
+      {% if active == "catalog" or picker %}<strong>{{ game.price }} ₽</strong>{% endif %}
+    </div>
+    {% if picker %}
+    <button type="submit" class="button" name="game_id" value="{{ game.id }}"
+      aria-describedby="picker-game-{{ game.id }}" data-i18n="game.add">{{ words["game.add"] }}</button>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}

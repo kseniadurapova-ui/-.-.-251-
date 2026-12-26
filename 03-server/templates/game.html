@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+{% set key = 'g.' ~ game.id %}
+<article class="detail">
+  <p class="back"><a href="{{ link('/catalog') }}" data-i18n="game.back">{{ words["game.back"] }}</a></p>
+  <header>
+    <p class="tag" data-i18n="category.{{ game.kind }}">{{ words['category.' ~ game.kind] }}</p>
+    <h1 data-i18n="{{ key }}.title">{{ game.title }}</h1>
+  </header>
+  <img class="detail-image" src="{{ link('/static/img/game-' ~ game.id ~ '.webp') }}"
+       width="640" height="360" alt="{{ words[key ~ '.alt'] }}" data-i18n-alt="{{ key }}.alt">
+  <p class="description" data-i18n="{{ key }}.description">{{ game.description }}</p>
+  <dl class="specs">
+    <div><dt data-i18n="game.players">{{ words["game.players"] }}</dt><dd>{{ game.min_players }}–{{ game.max_players }}</dd></div>
+    <div><dt data-i18n="game.time">{{ words["game.time"] }}</dt><dd>{{ game.min_minutes }}{% if game.minutes != game.min_minutes %}–{{ game.minutes }}{% endif %} <span data-i18n="game.minutes">{{ words["game.minutes"] }}</span></dd></div>
+    <div><dt data-i18n="game.age">{{ words["game.age"] }}</dt><dd>{{ game.age }}+</dd></div>
+    <div><dt data-i18n="game.price">{{ words["game.price"] }}</dt><dd>{{ game.price }} ₽</dd></div>
+  </dl>
+  <div class="detail-actions">
+    {% if stage >= 3 %}
+    {% if username %}
+    <form method="post" action="/cart/add">
+      <input type="hidden" name="csrf" value="{{ request.session.csrf }}">
+      <input type="hidden" name="game_id" value="{{ game.id }}">
+      <button type="submit" class="button" data-i18n="game.add">{{ words["game.add"] }}</button>
+    </form>
+    {% else %}
+    <a class="button" href="/register?view=login" data-i18n="game.sign_in">{{ words["game.sign_in"] }}</a>
+    {% endif %}
+    {% endif %}
+    <a href="{{ game.source_url }}" target="_blank" rel="noopener" data-i18n="game.source">{{ words["game.source"] }}</a>
+  </div>
+</article>
+{% endblock %}

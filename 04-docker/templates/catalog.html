@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "cards.html" import card with context %}
+{% block content %}
+<header class="intro">
+  <h1 data-i18n="catalog.title">{{ words["catalog.title"] }}</h1>
+  <p data-i18n="catalog.desc">{{ words["catalog.desc"] }}</p>
+</header>
+<nav class="categories" aria-label="{{ words['catalog.categories'] }}" data-i18n-aria-label="catalog.categories">
+  {% if stage >= 2 %}
+  <button type="button" class="chip" data-category="" aria-pressed="true" data-i18n="home.all">{{ words["home.all"] }}</button>
+  {% for kind in categories %}
+  <button type="button" class="chip" data-category="{{ kind }}" aria-pressed="false" data-i18n="category.{{ kind }}">{{ words['category.' ~ kind] }}</button>
+  {% endfor %}
+  {% else %}
+  {% for kind, first in categories.items() %}
+  <a class="chip" href="#game-{{ first }}">{{ words['category.' ~ kind] }}</a>
+  {% endfor %}
+  {% endif %}
+</nav>
+<form id="filters" role="search">
+  <fieldset class="panel filters"{% if stage == 1 %} disabled{% endif %}>
+    <legend data-i18n="filter.name">{{ words["filter.name"] }}</legend>
+    <label class="field search">
+      <span data-i18n="filter.search">{{ words["filter.search"] }}</span>
+      <input type="search" name="query" placeholder="{{ words['filter.placeholder'] }}" data-i18n-placeholder="filter.placeholder" maxlength="80">
+    </label>
+    <label class="field">
+      <span data-i18n="filter.players">{{ words["filter.players"] }}</span>
+      <select name="players">
+        <option value="" data-i18n="filter.any">{{ words["filter.any"] }}</option>
+        {% for number in range(1, 9) %}<option value="{{ number }}">{{ number }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="filter.time">{{ words["filter.time"] }}</span>
+      <select name="minutes">
+        <option value="" data-i18n="filter.any_time">{{ words["filter.any_time"] }}</option>
+        {% for minutes in (15, 20, 30, 40, 45, 60, 90) %}
+        <option value="{{ minutes }}" data-i18n="filter.time.{{ minutes }}">{{ words['filter.time.' ~ minutes] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="filter.sort">{{ words["filter.sort"] }}</span>
+      <select name="sort">
+        <option value="" data-i18n="filter.default">{{ words["filter.default"] }}</option>
+        <option value="price" data-i18n="filter.price">{{ words["filter.price"] }}</option>
+        <option value="minutes" data-i18n="filter.minutes">{{ words["filter.minutes"] }}</option>
+      </select>
+    </label>
+    <button class="button secondary" type="reset" data-i18n="filter.clear">{{ words["filter.clear"] }}</button>
+  </fieldset>
+</form>
+{% if stage == 1 %}<p class="muted filter-note">{{ words["catalog.static"] }}</p>{% endif %}
+<div class="catalog-meta">
+  <p id="game-count" role="status">{{ words["catalog.count"].replace("{count}", games|length|string) }}</p>
+  <p class="muted" data-i18n="catalog.prices">{{ words["catalog.prices"] }}</p>
+</div>
+<p id="no-games" class="empty panel" data-i18n="catalog.empty" hidden>{{ words["catalog.empty"] }}</p>
+<div class="grid" id="games">
+  {% for game in games %}
+  {{ card(game, 2) }}
+  {% endfor %}
+</div>
+{% endblock %}

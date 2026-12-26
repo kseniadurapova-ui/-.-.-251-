@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SECURE_COOKIE: "${SECURE_COOKIE:-0}"
+    volumes:
+      - boardgame_data:/app/data
+
+volumes:
+  boardgame_data:

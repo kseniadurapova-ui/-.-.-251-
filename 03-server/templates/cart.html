@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "cards.html" import card with context %}
+{% block content %}
+<section class="narrow">
+  <header class="cart-heading">
+    <h1 data-i18n="cart">{{ words.cart }}</h1>
+    {% if stage <= 2 or username %}
+    <button type="button" class="button cart-add"{% if stage == 1 %} disabled{% else %}
+      id="open-cart-picker" aria-haspopup="dialog" aria-controls="cart-picker"{% endif %}>
+      <span class="plus" aria-hidden="true">+</span><span data-i18n="cart.add">{{ words["cart.add"] }}</span>
+    </button>
+    {% endif %}
+  </header>
+  {% if stage >= 3 and not username %}
+  <p data-i18n="cart.guest">{{ words["cart.guest"] }}</p>
+  <a class="button" href="/register?view=login" data-i18n="auth.submit_login">{{ words["auth.submit_login"] }}</a>
+  {% elif not items %}
+  <p data-i18n="cart.empty">{{ words["cart.empty"] }}</p>
+  {% else %}
+  {% if stage <= 2 %}<p class="muted" data-i18n="cart.demo">{{ words["cart.demo"] }}</p>{% endif %}
+  {% if stage == 1 %}<p class="muted">{{ words["cart.static"] }}</p>{% endif %}
+  <ul class="cart-list panel"{% if stage == 2 %} id="demo-cart"{% endif %}>
+    {% for item in items %}
+    <li class="cart-row" data-price="{{ item.price }}">
+      <div class="cart-item">
+        <a href="{{ link('/game/' ~ item.id) }}" data-i18n="g.{{ item.id }}.title">{{ item.title }}</a>
+        {% if stage >= 3 %}
+        <form method="post" action="/cart/remove">
+          <input type="hidden" name="csrf" value="{{ request.session.csrf }}">
+          <input type="hidden" name="game_id" value="{{ item.id }}">
+          <button type="submit" class="text-button" data-i18n="cart.remove">{{ words["cart.remove"] }}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% if stage >= 3 %}
+      <form method="post" action="/cart/quantity" class="quantity" aria-label="{{ words['cart.qty'] }}" data-i18n-aria-label="cart.qty">
+        <input type="hidden" name="csrf" value="{{ request.session.csrf }}">
+        <input type="hidden" name="game_id" value="{{ item.id }}">
+        <button type="submit" class="icon-button" name="delta" value="-1" aria-label="{{ words['cart.less'] }}" data-i18n-aria-label="cart.less"{% if item.quantity == 1 %} disabled{% endif %}>−</button>
+        <output>{{ item.quantity }}</output>
+        <button type="submit" class="icon-button" name="delta" value="1" aria-label="{{ words['cart.more'] }}" data-i18n-aria-label="cart.more"{% if item.quantity == 99 %} disabled{% endif %}>+</button>
+      </form>
+      {% else %}
+      <div class="quantity" role="group" aria-label="{{ words['cart.qty'] }}" data-i18n-aria-label="cart.qty">
+        <button type="button" class="icon-button" data-delta="-1" aria-label="{{ words['cart.less'] }}" data-i18n-aria-label="cart.less"{% if stage == 1 or item.quantity == 1 %} disabled{% endif %}>−</button>
+        <output>{{ item.quantity }}</output>
+        <button type="button" class="icon-button" data-delta="1" aria-label="{{ words['cart.more'] }}" data-i18n-aria-label="cart.more"{% if stage == 1 %} disabled{% endif %}>+</button>
+      </div>
+      {% endif %}
+      <strong class="row-total">{{ item.amount }} ₽</strong>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="cart-total"><span data-i18n="cart.total">{{ words["cart.total"] }}</span> <strong id="cart-total">{{ total }} ₽</strong></p>
+  {% endif %}
+</section>
+{% if stage >= 2 and (stage == 2 or username) %}
+{% set selected_ids = items | map(attribute="id") | list %}
+{% set available = games | rejectattr("id", "in", selected_ids) | list %}
+<dialog class="quick-view cart-picker" id="cart-picker" aria-labelledby="cart-picker-title">
+  <div class="preview-content">
+    <header class="picker-heading">
+      <h2 id="cart-picker-title" data-i18n="cart.add">{{ words["cart.add"] }}</h2>
+      <form method="dialog">
+        <button type="submit" class="icon-button" autofocus aria-label="{{ words['game.close'] }}" data-i18n-aria-label="game.close">×</button>
+      </form>
+    </header>
+    <form class="grid picker-grid" id="cart-picker-form"{% if stage >= 3 %} method="post" action="/cart/add"{% endif %}{% if not available %} hidden{% endif %}>
+      {% if stage >= 3 %}<input type="hidden" name="csrf" value="{{ request.session.csrf }}">{% endif %}
+      {% for game in available %}
+      {{ card(game, 3, picker=true) }}
+      {% endfor %}
+    </form>
+    <p class="picker-empty" id="cart-picker-empty" data-i18n="cart.all_added"{% if available %} hidden{% endif %}>{{ words["cart.all_added"] }}</p>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}

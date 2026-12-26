@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "cards.html" import card with context %}
+{% block content %}
+<section class="hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <h1 id="home-title" data-i18n="hero.title">{{ words["hero.title"] }}</h1>
+    <p data-i18n="hero.desc">{{ words["hero.desc"] }}</p>
+    <a class="button" href="{{ link('/catalog') }}" data-i18n="hero.action">{{ words["hero.action"] }}</a>
+  </div>
+</section>
+<section aria-labelledby="selection-title" class="selection">
+  <div class="section-head">
+    <h2 id="selection-title" data-i18n="home.selection">{{ words["home.selection"] }}</h2>
+    <a href="{{ link('/catalog') }}" data-i18n="home.all">{{ words["home.all"] }}</a>
+  </div>
+  <nav class="categories" aria-label="{{ words['catalog.categories'] }}" data-i18n-aria-label="catalog.categories">
+    {% for kind, first in categories.items() %}
+    {% set target = '/catalog?category=' ~ kind if stage >= 2 else '/catalog#game-' ~ first %}
+    <a class="chip" href="{{ link(target) }}" data-i18n="category.{{ kind }}">{{ words['category.' ~ kind] }}</a>
+    {% endfor %}
+  </nav>
+  <div class="grid">
+    {% for game in games[:6] %}
+    {{ card(game, 3) }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

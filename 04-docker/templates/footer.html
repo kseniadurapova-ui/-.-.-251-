@@ -1,0 +1,34 @@
+<footer class="site-footer" id="contacts">
+  <div class="wrap footer-grid">
+    <section aria-labelledby="location-title">
+      <h2 id="location-title" data-i18n="footer.title">{{ words["footer.title"] }}</h2>
+      <address>
+        <strong data-i18n="footer.address">{{ words["footer.address"] }}</strong>
+        <span data-i18n="footer.route">{{ words["footer.route"] }}</span>
+        <span data-i18n="footer.hours">{{ words["footer.hours"] }}</span>
+        <span><span data-i18n="footer.phone">{{ words["footer.phone"] }}</span> · +7 (000) 000-00-00</span>
+      </address>
+      <details class="feedback" id="feedback-details"{% if feedback_status %} open{% endif %}>
+        <summary data-i18n="feedback.title">{{ words["feedback.title"] }}</summary>
+        {% if feedback_status %}
+        <p class="feedback-status" role="status" data-i18n="{{ feedback_status }}">{{ words[feedback_status] }}</p>
+        {% endif %}
+        <form class="form" id="feedback"{% if stage >= 3 %} method="post" action="/contacts"{% elif stage == 2 %} data-demo{% endif %}>
+          {% if stage >= 3 %}<input type="hidden" name="csrf" value="{{ request.session.csrf }}">{% endif %}
+          <label class="field"><span data-i18n="feedback.name">{{ words["feedback.name"] }}</span><input name="name" autocomplete="name" required maxlength="60"{% if stage == 1 %} disabled{% endif %}></label>
+          <label class="field"><span data-i18n="feedback.email">{{ words["feedback.email"] }}</span><input type="email" name="email" autocomplete="email" required maxlength="120"{% if stage == 1 %} disabled{% endif %}></label>
+          <label class="field"><span data-i18n="feedback.message">{{ words["feedback.message"] }}</span><textarea name="message" rows="3" required maxlength="800"{% if stage == 1 %} disabled{% endif %}></textarea></label>
+          <button type="submit" class="button" data-i18n="feedback.send"{% if stage == 1 %} disabled{% endif %}>{{ words["feedback.send"] }}</button>
+          {% if stage == 2 %}<p class="feedback-status" id="feedback-result" role="status" hidden></p>{% endif %}
+        </form>
+      </details>
+    </section>
+    <div class="footer-map">
+      <iframe title="{{ words['footer.map'] }}" data-i18n-title="footer.map" width="640" height="320"
+        src="https://yandex.ru/map-widget/v1/?ll=37.639014%2C55.826644&amp;pt=37.639014%2C55.826644%2Cpm2grm&amp;z=16"
+        loading="lazy"></iframe>
+      <a href="https://yandex.ru/maps/?pt=37.639014%2C55.826644&amp;z=16&amp;l=map" target="_blank" rel="noopener"
+        data-i18n="footer.map_open">{{ words["footer.map_open"] }}</a>
+    </div>
+  </div>
+</footer>
